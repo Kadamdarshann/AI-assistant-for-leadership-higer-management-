@@ -50,3 +50,24 @@ INSERT INTO sales (
     (19, 10, 'GBR-002', 'Stuffed Garlic Bread', 'Garlic Bread', 1, 169.00, 169.00, '2026-06-25'),
     (20, 10, 'DST-001', 'Choco Lava Cake', 'Desserts', 1, 109.00, 109.00, '2026-06-25');
 
+INSERT INTO feedback (
+    feedback_id,
+    customer_id,
+    order_id,
+    product_id,
+    rating,
+    comment,
+    feedback_date
+) VALUES
+    (1, 2, 'ORD-2026-0002', 'PIZ-002', 5, 'Fresh toppings, cheese pull and crust was amazing!', '2026-02-04'),
+    (2, 5, 'ORD-2026-0005', 'PIZ-002', 5, 'Favorite pizza every weekend, perfectly baked.', '2026-04-23'),
+    (3, 4, 'ORD-2026-0004', 'CMB-001', 5, 'Super value for two and hot delivery.', '2026-04-06'),
+    (4, 8, 'ORD-2026-0008', 'CMB-001', 5, 'Great combo deal, kids loved it.', '2026-06-10'),
+    (5, 3, 'ORD-2026-0003', 'PIZ-003', 4, 'Loaded with chicken, crust slightly thick.', '2026-03-20'),
+    (6, 7, 'ORD-2026-0007', 'PIZ-003', 5, 'Best non-veg pizza on the menu.', '2026-05-29'),
+    (7, 3, 'ORD-2026-0003', 'DST-001', 5, 'Molten chocolate center was warm and rich.', '2026-03-20'),
+    (8, 10, 'ORD-2026-0010', 'DST-001', 5, 'Delicious sweet ending to the meal.', '2026-06-26'),
+    (9, 8, 'ORD-2026-0008', 'DST-002', 2, 'Too sugary sweet and mousse texture was uneven.', '2026-06-10'),
+    (10, 1, 'ORD-2026-0001', 'PIZ-001', 4, 'Classic taste, arrived in under 25 minutes.', '2026-01-16');
+
+

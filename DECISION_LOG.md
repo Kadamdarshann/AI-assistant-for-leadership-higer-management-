@@ -38,3 +38,23 @@ This file records engineering assumptions and trade-offs in chronological order.
 - Rationale: This keeps lookups reliable without overcomplicating the first version.
 - Risk or future improvement: Production systems should use a dedicated phone-number normalization library and explicit regional rules.
 
+---
+
+## Module 1: Customer Order Items, Star Products & Feedback Intelligence
+
+### Decision 5: Multi-Item Order Tracking
+- Ambiguity: Customers may order multiple items under a single order/invoice.
+- Selected decision: Maintain normalized line-item rows in `sales` linked by `customer_id` and allow conversational follow-ups (*"What did he order?"*) to query and sum order items.
+- Rationale: Enables management to analyze customer basket composition and spend totals.
+
+### Decision 6: Star Product Ranking Metric
+- Ambiguity: "Star product" can mean total units sold or total revenue generated.
+- Selected decision: Rank by total revenue as primary and unit volume as secondary.
+- Rationale: Revenue ranking aligns with management prioritization for high-margin business drivers.
+
+### Decision 7: Feedback & CSAT Schema
+- Ambiguity: How to capture customer sentiment and quality feedback.
+- Selected decision: Introduced a relational `feedback` table (1-5 star rating and comments) linked to `customer_id` and `product_id`.
+- Rationale: Closes the loop between sales performance and customer satisfaction (e.g. diagnosing why underperforming products receive low ratings).
+
+

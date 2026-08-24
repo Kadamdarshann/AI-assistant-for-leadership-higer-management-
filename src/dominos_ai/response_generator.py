@@ -36,9 +36,9 @@ class ResponseGenerator:
         """Response for unsupported questions."""
 
         return (
-            "I can help with customer lookup by mobile number, maximum sales during the "
-            "last completed quarter, and the lowest-revenue purchased product with its "
-            "last customer. Please try one of those questions."
+            "I can help with customer lookup, order items purchased, star products, "
+            "quarterly sales analytics, lowest revenue products, and customer feedback/ratings. "
+            "Please try asking one of those questions."
         )
 
     def _deterministic_response(
@@ -52,6 +52,15 @@ class ResponseGenerator:
 
         if intent_result.intent in (Intent.CUSTOMER_BY_MOBILE, Intent.CUSTOMER_LOOKUP):
             return self._customer_response(query_result.rows)
+
+        if intent_result.intent == Intent.CUSTOMER_ORDER_ITEMS:
+            return self._customer_order_items_response(query_result.rows)
+
+        if intent_result.intent == Intent.STAR_PRODUCTS:
+            return self._star_products_response(query_result.rows)
+
+        if intent_result.intent == Intent.PRODUCT_FEEDBACK:
+            return self._product_feedback_response(query_result.rows)
 
         if intent_result.intent == Intent.LAST_CUSTOMER_FOR_PRODUCT:
             return self._last_customer_for_product_response(query_result.rows)
@@ -76,6 +85,61 @@ class ResponseGenerator:
             f"Latest sample order: {row['order_id']} with invoice {row['invoice_number']} "
             f"on {row['order_date']}."
         )
+
+    def _customer_order_items_response(self, rows: list[dict[str, Any]]) -> str:
+        if not rows:
+            return "I could not find any order items for that customer."
+
+        customer_name = rows[0].get("customer_name", "Customer")
+        order_date = rows[0].get("order_date", "recent date")
+        order_id = rows[0].get("order_id", "N/A")
+
+        items_summary = []
+        total_spent = 0.0
+        for r in rows:
+            qty = r["quantity"]
+            p_name = r["product_name"]
+            total_price = float(r["total_price"])
+            total_spent += total_price
+            items_summary.append(f"{qty}x {p_name} ({self._format_currency(total_price)})")
+
+        items_str = ", ".join(items_summary)
+        return (
+            f"{customer_name} ordered {items_str} on {order_date} "
+            f"(Order {order_id}). Total: {self._format_currency(total_spent)}."
+        )
+
+    def _star_products_response(self, rows: list[dict[str, Any]]) -> str:
+        if not rows:
+            return "No product sales records were found."
+
+        star_lines = []
+        for rank, r in enumerate(rows, start=1):
+            p_name = r["product_name"]
+            category = r["product_category"]
+            revenue = self._format_currency(r["total_revenue"])
+            units = self._format_units(r["total_units"])
+            buyers = r.get("unique_buyers", 1)
+            star_lines.append(f"{rank}. {p_name} ({category}): {revenue} across {units} ({buyers} unique buyers)")
+
+        return "Top Star Products (Highest Sales & Volume):\n" + "\n".join(star_lines)
+
+    def _product_feedback_response(self, rows: list[dict[str, Any]]) -> str:
+        if not rows:
+            return "I could not find any customer feedback or reviews for the specified item."
+
+        feedback_summaries = []
+        for r in rows:
+            p_name = r["product_name"]
+            avg_rating = r["avg_rating"]
+            count = r["review_count"]
+            comments = r.get("comments") or "No written reviews."
+            clean_comments = " | ".join(f'"{c.strip()}"' for c in comments.split("||"))
+            feedback_summaries.append(
+                f"- {p_name}: Rating {avg_rating}/5.0 ({count} reviews)\n  Recent Feedback: {clean_comments}"
+            )
+
+        return "Customer Feedback & Ratings Summary:\n" + "\n".join(feedback_summaries)
 
     def _max_sales_response(self, rows: list[dict[str, Any]], quarter_label: str) -> str:
         if not rows:
@@ -138,3 +202,4 @@ class ResponseGenerator:
         units = int(value)
         noun = "unit" if units == 1 else "units"
         return f"{units} {noun}"
+

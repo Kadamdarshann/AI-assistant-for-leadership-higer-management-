@@ -127,5 +127,88 @@ class SqlGenerator:
                 description="Lowest revenue product and the last customer who bought it",
             )
 
+        if intent_result.intent == Intent.CUSTOMER_ORDER_ITEMS:
+            entities = intent_result.entities
+            where_clauses = []
+            parameters = []
+
+            if "customer_id" in entities:
+                where_clauses.append("c.customer_id = ?")
+                parameters.append(int(entities["customer_id"]))
+            if "mobile_number" in entities:
+                where_clauses.append("c.mobile_number = ?")
+                parameters.append(entities["mobile_number"])
+            if "invoice_number" in entities:
+                where_clauses.append("c.invoice_number = ?")
+                parameters.append(entities["invoice_number"])
+
+            if not where_clauses:
+                raise ValueError("No customer identifiers found to fetch order items.")
+
+            sql = (
+                "SELECT c.customer_id, c.customer_name, c.mobile_number, c.order_id, c.order_date, "
+                "s.product_id, s.product_name, s.product_category, s.quantity, s.unit_price, s.total_price, s.sale_date "
+                "FROM sales s "
+                "JOIN customer c ON c.customer_id = s.customer_id "
+                f"WHERE {' AND '.join(where_clauses)} "
+                "ORDER BY s.sale_date DESC, s.sale_id ASC"
+            )
+
+            return SqlRequest(
+                sql=sql,
+                parameters=tuple(parameters),
+                description="Line-item products ordered by customer",
+            )
+
+        if intent_result.intent == Intent.STAR_PRODUCTS:
+            return SqlRequest(
+                sql=(
+                    "SELECT product_id, product_name, product_category, "
+                    "       SUM(quantity) AS total_units, "
+                    "       SUM(total_price) AS total_revenue, "
+                    "       COUNT(DISTINCT customer_id) AS unique_buyers "
+                    "FROM sales "
+                    "GROUP BY product_id, product_name, product_category "
+                    "ORDER BY total_revenue DESC, total_units DESC "
+                    "LIMIT 5"
+                ),
+                parameters=(),
+                description="Top star products ranked by revenue and volume",
+            )
+
+        if intent_result.intent == Intent.PRODUCT_FEEDBACK:
+            entities = intent_result.entities
+            where_clauses = []
+            parameters = []
+
+            if "product_id" in entities:
+                where_clauses.append("f.product_id = ?")
+                parameters.append(entities["product_id"])
+            if "product_name" in entities:
+                where_clauses.append("s.product_name LIKE ?")
+                parameters.append(f"%{entities['product_name']}%")
+
+            where_str = f"WHERE {' OR '.join(where_clauses)}" if where_clauses else ""
+
+            sql = (
+                "SELECT f.product_id, COALESCE(s.product_name, f.product_id) AS product_name, "
+                "       ROUND(AVG(f.rating), 1) AS avg_rating, "
+                "       COUNT(f.feedback_id) AS review_count, "
+                "       GROUP_CONCAT(f.comment, ' || ') AS comments "
+                "FROM feedback f "
+                "LEFT JOIN (SELECT DISTINCT product_id, product_name FROM sales) s ON s.product_id = f.product_id "
+                f"{where_str} "
+                "GROUP BY f.product_id, product_name "
+                "ORDER BY avg_rating DESC"
+            )
+
+            product_label = entities.get("product_name") or entities.get("product_id") or "All Products"
+            return SqlRequest(
+                sql=sql,
+                parameters=tuple(parameters),
+                description=f"Customer feedback and ratings for '{product_label}'",
+            )
+
         raise ValueError(f"Unsupported intent cannot be converted to SQL: {intent_result.intent}")
+
 

@@ -13,9 +13,12 @@ class Intent(str, Enum):
 
     CUSTOMER_BY_MOBILE = "customer_by_mobile"
     CUSTOMER_LOOKUP = "customer_lookup"
+    CUSTOMER_ORDER_ITEMS = "customer_order_items"
     MAX_SALES_LAST_QUARTER = "max_sales_last_quarter"
     LOWEST_SALES_LAST_CUSTOMER = "lowest_sales_last_customer"
     LAST_CUSTOMER_FOR_PRODUCT = "last_customer_for_product"
+    STAR_PRODUCTS = "star_products"
+    PRODUCT_FEEDBACK = "product_feedback"
     UNSUPPORTED = "unsupported"
 
 

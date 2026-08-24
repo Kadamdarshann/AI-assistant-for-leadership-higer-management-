@@ -55,5 +55,34 @@ class IntentClassifierTest(unittest.TestCase):
         self.assertEqual("9876543210", result.entities["mobile_number"])
 
 
+    def test_star_products_intent(self) -> None:
+        result = self.classifier.classify("What are our star products?")
+        self.assertEqual(Intent.STAR_PRODUCTS, result.intent)
+
+    def test_product_feedback_intent(self) -> None:
+        result = self.classifier.classify("What is the customer feedback on Farmhouse Pizza?")
+        self.assertEqual(Intent.PRODUCT_FEEDBACK, result.intent)
+        self.assertEqual("Farmhouse Pizza", result.entities.get("product_name"))
+
+    def test_order_items_follow_up_intent(self) -> None:
+        from dominos_ai.models import ConversationTurn
+        from datetime import datetime
+
+        history = [
+            ConversationTurn(
+                user_message="customer details for customer ID 5",
+                assistant_message="Customer found: Vikram Rao...",
+                intent=Intent.CUSTOMER_LOOKUP,
+                created_at=datetime.now(),
+                entities={"customer_id": "5"}
+            )
+        ]
+
+        result = self.classifier.classify("What did he order?", history=history)
+        self.assertEqual(Intent.CUSTOMER_ORDER_ITEMS, result.intent)
+        self.assertEqual("5", result.entities.get("customer_id"))
+
+
 if __name__ == "__main__":
     unittest.main()
+

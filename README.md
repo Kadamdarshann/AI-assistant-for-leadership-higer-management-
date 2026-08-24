@@ -1,4 +1,4 @@
-﻿# Domino's Internal AI Assistant
+# Domino's Internal AI Assistant
 
 [![CI](https://github.com/Kadamdarshann/AI-assistant-for-leadership-higer-management-/actions/workflows/ci.yml/badge.svg)](https://github.com/Kadamdarshann/AI-assistant-for-leadership-higer-management-/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
@@ -91,9 +91,13 @@ Then navigate to `http://127.0.0.1:8000` in your web browser.
 | Query Type | Example Natural Language Query |
 |---|---|
 | **Single-Table Customer Lookup** | `Give me customer details for mobile number 9876543210.` |
+| **Order Items Lookup (with Follow-up)** | `What did he order?` / `What items did customer ID 5 purchase?` |
+| **Star Products Intelligence** | `What are our star products?` / `What is our most bought product?` |
 | **Quarterly Aggregation** | `Which product had the maximum sales during the last quarter?` |
 | **Cross-Table JOIN** | `Which product has the lowest sales, and who was the last customer who bought it?` |
-| **Conversational Follow-up** | `Who was the last customer who bought it?` |
+| **Customer Feedback & Ratings** | `What is the customer feedback on Farmhouse Pizza?` / `Show customer ratings for desserts` |
+| **Conversational Memory Follow-up** | `Who was the last customer who bought it?` / `What is their email?` |
+
 
 ---
 

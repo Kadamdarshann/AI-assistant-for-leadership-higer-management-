@@ -80,5 +80,29 @@ class PipelineTest(unittest.TestCase):
         self.assertIn("2026-05-28", response2)
 
 
+    def test_pipeline_order_items_follow_up(self) -> None:
+        # First turn: lookup customer ID 5
+        response1 = self.controller.handle_message("Look up customer details for customer ID 5.")
+        self.assertIn("Vikram Rao", response1)
+
+        # Follow-up turn: what did he order?
+        response2 = self.controller.handle_message("What did he order?")
+        self.assertIn("Vikram Rao ordered", response2)
+        self.assertIn("Farmhouse Pizza", response2)
+        self.assertIn("Choco Lava Cake", response2)
+
+    def test_pipeline_star_products(self) -> None:
+        response = self.controller.handle_message("What are our star products?")
+        self.assertIn("Top Star Products", response)
+        self.assertIn("Meal for Two Combo", response)
+
+    def test_pipeline_product_feedback(self) -> None:
+        response = self.controller.handle_message("What is the customer feedback on Farmhouse Pizza?")
+        self.assertIn("Farmhouse Pizza", response)
+        self.assertIn("Rating 5.0/5.0", response)
+        self.assertIn("Fresh toppings", response)
+
+
 if __name__ == "__main__":
     unittest.main()
+
