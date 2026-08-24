@@ -1,89 +1,132 @@
-# Domino's Internal AI Assistant
+﻿# Domino's Internal AI Assistant
 
-An internal management chatbot for querying customer and sales data using natural language.
+[![CI](https://github.com/Kadamdarshann/AI-assistant-for-leadership-higer-management-/actions/workflows/ci.yml/badge.svg)](https://github.com/Kadamdarshann/AI-assistant-for-leadership-higer-management-/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-This project is intentionally built without AI orchestration frameworks such as LangChain,
-LangGraph, LlamaIndex, CrewAI, AutoGen, Haystack, or similar tools. The core chatbot flow is
-implemented directly so the architecture is easy to explain in an interview.
+An internal management chatbot designed for leadership and operational teams to query customer and sales databases using natural language.
 
-## Module 0: Requirements Assumptions
+> **Zero Orchestration Frameworks**: This project is intentionally built completely from scratch without external AI orchestration frameworks (such as LangChain, LangGraph, LlamaIndex, CrewAI, AutoGen, or Haystack). State management, conversational session memory, intent classification, and safe SQL execution are implemented directly for transparency and reliability.
 
-Before implementation, the assignment ambiguities were resolved as follows:
+---
 
-- "Last quarter" means the most recently completed calendar quarter.
-- "Lowest sale" means lowest total revenue, not lowest units sold.
-- Products with zero recorded sales are excluded when asking for the lowest-selling purchased product.
-- Mobile numbers are stored as normalized strings. Sample data treats mobile numbers as unique.
+## 🏛 Architecture Overview
 
-These decisions are recorded in `DECISION_LOG.md`.
-
-## What This App Can Do
-
-- Look up customer details by mobile number.
-- Find the product with maximum sales during the last completed calendar quarter.
-- Find the product with lowest revenue and the last customer who bought it.
-- Keep simple per-session conversation history.
-- Use safe, parameterized SQL for supported business queries.
-- Optionally use Gemini for natural-language response polishing when `GEMINI_API_KEY` is set.
-- Run through either a CLI or a simple local browser UI.
-
-## Quick Start
-
-For a very beginner-friendly guide, see `docs/BEGINNER_RUN_GUIDE.md`.
-
-1. Install Python 3.10 or newer.
-2. Open this folder in VS Code.
-3. Open the VS Code terminal.
-4. Install the project locally:
-
-```powershell
-python -m pip install -e .
+```
+User Input (CLI / Web UI)
+         │
+         ▼
+┌─────────────────────────┐
+│   Intent Classifier     │ ◄─── Context Carryover & Session Memory
+└──────────┬──────────────┘
+           │
+           ▼
+┌─────────────────────────┐
+│ Safe Parameterized SQL  │
+│       Generator         │
+└──────────┬──────────────┘
+           │
+           ▼
+┌─────────────────────────┐
+│    SQLite Database      │ (customer & sales relational tables)
+└──────────┬──────────────┘
+           │
+           ▼
+┌─────────────────────────┐
+│   Response Generator    │ ───► (Optional Google Gemini API Polishing)
+└──────────┬──────────────┘
+           │
+           ▼
+Output to User (CLI / Web UI)
 ```
 
-5. Create the database:
+---
 
-```powershell
+## 📋 Requirements & Domain Assumptions
+
+All architectural and business decisions are documented in [`DECISION_LOG.md`](DECISION_LOG.md):
+- **"Last Quarter"**: Resolved as the most recently completed calendar quarter (e.g., Q2 if current date is in Q3).
+- **"Lowest Sale"**: Evaluated based on lowest total revenue generated.
+- **Zero-Sales Exclusion**: Products with zero purchases on record are excluded when identifying the lowest-selling purchased product and its last buyer.
+- **Data Normalization**: Mobile numbers and identifiers are normalized and indexed for fast, deterministic lookups.
+
+---
+
+## 🚀 Quick Start
+
+### 1. Prerequisites
+- Python 3.10 or newer
+- Git
+
+### 2. Installation
+Clone the repository and install dependencies:
+```bash
+git clone https://github.com/Kadamdarshann/AI-assistant-for-leadership-higer-management-.git
+cd AI-assistant-for-leadership-higer-management-
+pip install -r requirements.txt
+```
+
+### 3. Initialize & Seed the Database
+```bash
 python -m dominos_ai.scripts.init_db
 ```
 
-6. Start the chatbot:
+### 4. Run the Assistant
 
-```powershell
+**Terminal CLI Mode:**
+```bash
 python -m dominos_ai.cli
 ```
 
-To start the browser UI instead:
-
-```powershell
+**Web UI Mode:**
+```bash
 python -m dominos_ai.web_ui
 ```
+Then navigate to `http://127.0.0.1:8000` in your web browser.
 
-Then open:
+---
 
-```text
-http://127.0.0.1:8000
-```
+## 💬 Sample Queries & Follow-ups
 
-7. Try these questions:
+| Query Type | Example Natural Language Query |
+|---|---|
+| **Single-Table Customer Lookup** | `Give me customer details for mobile number 9876543210.` |
+| **Quarterly Aggregation** | `Which product had the maximum sales during the last quarter?` |
+| **Cross-Table JOIN** | `Which product has the lowest sales, and who was the last customer who bought it?` |
+| **Conversational Follow-up** | `Who was the last customer who bought it?` |
 
-```text
-Give me customer details for mobile number 9876543210.
-Which product had the maximum sales during the last quarter?
-Which product has the lowest sales, and who was the last customer who bought it?
-```
+---
 
-## Optional Gemini Setup
+## ⚙️ Optional Gemini LLM Setup
 
-The app works without Gemini for the supported assignment questions. To enable Gemini response
-polishing, set an environment variable named `GEMINI_API_KEY` before running the CLI.
+The application works completely offline with built-in deterministic response templates. To enable optional LLM natural-language polishing:
 
-```powershell
-$env:GEMINI_API_KEY="your-api-key-here"
-python -m dominos_ai.cli
-```
+1. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Set your Google Gemini API key:
+   ```bash
+   export GEMINI_API_KEY="your-api-key-here"
+   # On Windows PowerShell:
+   # $env:GEMINI_API_KEY="your-api-key-here"
+   ```
 
-## Run Tests
+---
 
-```powershell
+## 🧪 Running Tests
+
+Execute the unit test suite covering intent classification, date calculations, SQL safety, and multi-turn pipeline flows:
+
+```bash
 python -m unittest discover -s tests
 ```
+or with pytest:
+```bash
+pytest
+```
+
+---
+
+## 📄 License
+This project is licensed under the [MIT License](LICENSE).

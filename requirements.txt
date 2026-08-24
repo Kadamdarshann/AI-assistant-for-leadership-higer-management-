@@ -1,0 +1,9 @@
+﻿# Domino's Internal AI Assistant
+# Core application runs entirely on Python Standard Library (Python >= 3.10)
+# Zero external orchestration frameworks (LangChain, LangGraph, etc.) are required.
+
+# Editable install for local package discovery:
+-e .
+
+# Optional testing & code quality:
+pytest>=7.0.0
