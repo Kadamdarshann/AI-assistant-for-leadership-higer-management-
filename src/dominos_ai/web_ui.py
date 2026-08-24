@@ -1,4 +1,4 @@
-"""Small dependency-free browser UI for the assistant."""
+﻿"""Dependency-free high-performance browser UI with modern Dark Theme for Domino's Assistant."""
 
 from __future__ import annotations
 
@@ -23,59 +23,125 @@ HTML_PAGE = """<!doctype html>
   <title>Domino's Internal AI Assistant</title>
   <style>
     :root {
-      color-scheme: light;
-      font-family: Arial, sans-serif;
-      background: #f5f7fb;
-      color: #172033;
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #0B132B;
+      color: #F8FAFC;
+    }
+    * {
+      box-sizing: border-box;
     }
     body {
       margin: 0;
       min-height: 100vh;
       display: grid;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto 1fr;
+      background: #0B132B;
     }
     header {
-      background: #0b5cab;
+      background: linear-gradient(135deg, #0B3C5D 0%, #001F3F 100%);
+      border-bottom: 1px solid #1E3A8A;
       color: white;
-      padding: 18px 24px;
+      padding: 16px 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
     h1 {
       margin: 0;
-      font-size: 22px;
-      letter-spacing: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .badge {
+      background-color: #E31837;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status-tag {
+      font-size: 12px;
+      color: #38BDF8;
+      background: #1E293B;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
     }
     main {
-      width: min(960px, calc(100% - 32px));
-      margin: 24px auto;
+      width: min(1000px, calc(100% - 32px));
+      margin: 20px auto;
       display: grid;
-      gap: 16px;
+      grid-template-rows: 1fr auto auto;
+      gap: 14px;
+      height: calc(100vh - 100px);
     }
     #messages {
-      background: white;
-      border: 1px solid #d8dfec;
-      min-height: 420px;
-      padding: 16px;
+      background: #0F172A;
+      border: 1px solid #1E293B;
+      border-radius: 12px;
+      padding: 20px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
     }
     .message {
-      max-width: 76%;
-      padding: 12px 14px;
-      border-radius: 8px;
-      line-height: 1.45;
+      max-width: 80%;
+      padding: 14px 18px;
+      border-radius: 10px;
+      line-height: 1.55;
       white-space: pre-wrap;
+      font-size: 14.5px;
+      word-break: break-word;
     }
     .user {
       align-self: flex-end;
-      background: #0b5cab;
+      background: #0078AE;
       color: white;
+      border-bottom-right-radius: 2px;
+      box-shadow: 0 4px 12px rgba(0, 120, 174, 0.25);
     }
     .assistant {
       align-self: flex-start;
-      background: #eef2f8;
-      color: #172033;
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid #334155;
+      border-bottom-left-radius: 2px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .example {
+      border: 1px solid #334155;
+      background: #1E293B;
+      color: #E2E8F0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    .example:hover {
+      background: #0078AE;
+      color: white;
+      border-color: #38BDF8;
+      transform: translateY(-1px);
     }
     form {
       display: grid;
@@ -84,49 +150,59 @@ HTML_PAGE = """<!doctype html>
     }
     input {
       font: inherit;
-      padding: 12px 14px;
-      border: 1px solid #c7d0df;
-      border-radius: 6px;
+      padding: 14px 18px;
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
     }
-    button {
+    input:focus {
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+    button[type="submit"] {
       font: inherit;
       border: 0;
-      border-radius: 6px;
-      padding: 0 18px;
-      background: #0b5cab;
+      border-radius: 8px;
+      padding: 0 24px;
+      background: #0078AE;
       color: white;
+      font-weight: 600;
       cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    button[type="submit"]:hover {
+      background: #0093D8;
     }
     button:disabled {
-      opacity: 0.65;
+      opacity: 0.5;
       cursor: wait;
-    }
-    .examples {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .example {
-      border: 1px solid #c7d0df;
-      background: white;
-      color: #172033;
-      padding: 8px 10px;
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Domino's Internal AI Assistant</h1>
+    <div class="brand">
+      <h1>🍕 Domino's Internal AI Assistant</h1>
+      <span class="badge">Executive Ops</span>
+    </div>
+    <div class="status-tag">🟢 SQLite Online</div>
   </header>
   <main>
     <section id="messages" aria-live="polite"></section>
     <div class="examples">
-      <button class="example" type="button">Give me customer details for mobile number 9876543210.</button>
-      <button class="example" type="button">Which product had the maximum sales during the last quarter?</button>
-      <button class="example" type="button">Which product has the lowest sales, and who was the last customer who bought it?</button>
+      <button class="example" type="button">🌟 What are our star products?</button>
+      <button class="example" type="button">👤 Look up customer details for customer ID 5.</button>
+      <button class="example" type="button">🍕 What did he order?</button>
+      <button class="example" type="button">💬 What is the customer feedback on Farmhouse Pizza?</button>
+      <button class="example" type="button">💬 Show feedback for Butterscotch Mousse Cake</button>
+      <button class="example" type="button">📊 Which product had maximum sales in last quarter?</button>
+      <button class="example" type="button">📉 Which product has lowest sales, and who was the last customer?</button>
     </div>
     <form id="chat-form">
-      <input id="message-input" autocomplete="off" placeholder="Ask a management question" required>
+      <input id="message-input" autocomplete="off" placeholder="Ask an operational question (e.g. 'What are our star products?')" required>
       <button id="send-button" type="submit">Send</button>
     </form>
   </main>
@@ -173,12 +249,14 @@ HTML_PAGE = """<!doctype html>
 
     document.querySelectorAll(".example").forEach((button) => {
       button.addEventListener("click", () => {
-        input.value = button.textContent;
-        input.focus();
+        let text = button.textContent;
+        // Strip leading icon if needed
+        text = text.replace(/^[🌟👤🍕💬📊📉]\\s*/, '');
+        sendMessage(text);
       });
     });
 
-    addMessage("assistant", "Ask me about customer lookup, last quarter sales, or the lowest-revenue purchased product.");
+    addMessage("assistant", "👋 Welcome to Domino\'s Internal AI Assistant. Ask me about customer profiles, order item breakdowns, star products, sales analytics, or customer feedback!");
   </script>
 </body>
 </html>
@@ -253,4 +331,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

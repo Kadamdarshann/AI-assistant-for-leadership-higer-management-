@@ -1,11 +1,10 @@
-﻿"""Streamlit UI for Domino's Internal AI Assistant with custom Domino's branding & CSS."""
+﻿"""Streamlit UI for Domino's Internal AI Assistant with modern Dark Theme & Domino's branding."""
 
 from __future__ import annotations
 
 import streamlit as st
 from dominos_ai.cli import build_controller
 from dominos_ai.config import load_settings
-from dominos_ai.database import connect
 
 
 # Page Configuration
@@ -16,77 +15,67 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Custom Domino's Theme CSS Injection
+# Custom Non-Invasive Domino's Dark Theme Styling
 DOMINOS_CSS = """
 <style>
-    /* Main Background & Fonts */
-    .stApp {
-        background-color: #F8FAFC;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    
-    /* Custom Domino's Header Banner */
+    /* Custom Domino's Dark Header Banner */
     .dominos-banner {
-        background: linear-gradient(135deg, #006491 0%, #004D70 100%);
-        padding: 20px 24px;
+        background: linear-gradient(135deg, #0B3C5D 0%, #001F3F 100%);
+        padding: 18px 24px;
         border-radius: 12px;
         color: white;
-        margin-bottom: 24px;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        border: 1px solid #1E3A8A;
         display: flex;
         align-items: center;
         justify-content: space-between;
     }
     .dominos-title {
-        font-size: 26px;
+        font-size: 24px;
         font-weight: 700;
         margin: 0;
         display: flex;
         align-items: center;
         gap: 12px;
+        color: #FFFFFF;
     }
     .dominos-tag {
         background-color: #E31837;
         color: white;
         padding: 4px 10px;
         border-radius: 16px;
-        font-size: 12px;
-        font-weight: 600;
+        font-size: 11px;
+        font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
     .dominos-subtitle {
-        font-size: 14px;
-        color: #E2E8F0;
+        font-size: 13px;
+        color: #94A3B8;
         margin-top: 4px;
     }
 
-    /* KPI / Metric Cards in Sidebar */
+    /* Metric Cards in Dark Sidebar */
     .metric-card {
-        background: white;
+        background: rgba(30, 41, 59, 0.7);
         padding: 14px;
         border-radius: 8px;
-        border: 1px solid #E2E8F0;
+        border: 1px solid #334155;
         margin-bottom: 12px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
     .metric-title {
-        font-size: 12px;
-        font-weight: 600;
-        color: #64748B;
+        font-size: 11px;
+        font-weight: 700;
+        color: #94A3B8;
         text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
     .metric-value {
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 700;
-        color: #0F172A;
-        margin-top: 2px;
-    }
-
-    /* Chat message bubble styling */
-    .stChatMessage {
-        border-radius: 10px;
-        margin-bottom: 8px;
+        color: #38BDF8;
+        margin-top: 4px;
     }
 </style>
 """
@@ -105,13 +94,13 @@ def init_session_state() -> None:
                 "role": "assistant",
                 "content": (
                     "👋 **Welcome to the Domino's Management Assistant.**\n\n"
-                    "I can assist you with:\n"
-                    "- 👤 **Customer Lookups & Contact Details**\n"
-                    "- 🍕 **Line-item Orders & Spending History**\n"
-                    "- 🌟 **Star Products & Sales Rankings**\n"
-                    "- 📊 **Quarterly Aggregations & Lowest Revenue Analysis**\n"
-                    "- 💬 **Customer Feedback & Review Ratings**\n\n"
-                    "Select a sample prompt from the sidebar or type a question below!"
+                    "I can assist leadership & operations with:\n"
+                    "- 👤 **Customer Profile & Lookup**\n"
+                    "- 🍕 **Line-item Orders & Spending Breakdown**\n"
+                    "- 🌟 **Star Products & Menu Performance**\n"
+                    "- 📊 **Quarterly Sales Aggregation & Revenue Analysis**\n"
+                    "- 💬 **Customer CSAT Ratings & Feedback Reviews**\n\n"
+                    "Select a sample prompt from the sidebar or ask any management question below!"
                 ),
             }
         ]
@@ -128,7 +117,7 @@ st.markdown(
                 🍕 Domino's Internal AI Assistant
                 <span class="dominos-tag">Executive Ops</span>
             </div>
-            <div class="dominos-subtitle">Natural Language Decision Intelligence for Leadership & Store Management</div>
+            <div class="dominos-subtitle">Natural Language Decision Intelligence for Leadership & Store Operations</div>
         </div>
     </div>
     """,
@@ -138,11 +127,11 @@ st.markdown(
 # Sidebar UI
 with st.sidebar:
     st.markdown("### 🏢 **Operations Hub**")
-    
+
     settings = load_settings()
     db_exists = settings.database_path.exists()
-    status_color = "🟢 Connected" if db_exists else "🔴 Database Missing"
-    
+    status_color = "🟢 Connected (SQLite)" if db_exists else "🔴 Database Missing"
+
     st.markdown(
         f"""
         <div class="metric-card">
@@ -169,7 +158,6 @@ with st.sidebar:
     selected_sample = None
     for q in sample_queries:
         if st.button(q, use_container_width=True):
-            # Clean emoji prefix for execution
             cleaned_q = q.split(" ", 1)[1] if q[0] in ("🌟", "👤", "🍕", "📊", "📉", "💬") else q
             selected_sample = cleaned_q
 
@@ -179,29 +167,24 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-# Display chat messages from history
+# Display existing chat history
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
+# Determine incoming user message
+text_input = st.chat_input("Ask a management question...")
+user_query = selected_sample or text_input
 
-def handle_user_input(user_input: str) -> None:
-    """Send user input to the assistant controller and render response."""
-    st.session_state.messages.append({"role": "user", "content": user_input})
+if user_query:
+    st.session_state.messages.append({"role": "user", "content": user_query})
     with st.chat_message("user"):
-        st.markdown(user_input)
+        st.markdown(user_query)
 
     with st.chat_message("assistant"):
         with st.spinner("Analyzing operational database..."):
-            response = st.session_state.controller.handle_message(user_input)
+            response = st.session_state.controller.handle_message(user_query)
             st.markdown(response)
 
     st.session_state.messages.append({"role": "assistant", "content": response})
-
-
-# Process input from text box or sidebar button
-if selected_sample:
-    handle_user_input(selected_sample)
-
-if prompt := st.chat_input("Ask a management question..."):
-    handle_user_input(prompt)
+    st.rerun()
