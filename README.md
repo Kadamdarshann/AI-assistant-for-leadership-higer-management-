@@ -73,16 +73,22 @@ python -m dominos_ai.scripts.init_db
 
 ### 4. Run the Assistant
 
+**Streamlit Dashboard Mode (Recommended):**
+```bash
+streamlit run streamlit_app.py
+```
+
+**Lightweight Built-in Browser UI (0 Dependencies):**
+```bash
+python -m dominos_ai.web_ui
+```
+Then navigate to `http://127.0.0.1:8000` in your web browser.
+
 **Terminal CLI Mode:**
 ```bash
 python -m dominos_ai.cli
 ```
 
-**Web UI Mode:**
-```bash
-python -m dominos_ai.web_ui
-```
-Then navigate to `http://127.0.0.1:8000` in your web browser.
 
 ---
 
